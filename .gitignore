@@ -1,0 +1,22 @@
+# Maven
+target/
+*.class
+
+# Quarkus generated
+.quarkus/
+quarkus-app/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Native build artefacts
+*-runner
+*-runner.jar
+*-native-image-source-jar/
+
+# Environment / secrets (never commit real values)
+.env
+*.env
