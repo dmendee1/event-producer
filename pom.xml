@@ -55,6 +55,13 @@
       <artifactId>quarkus-rest-jackson</artifactId>
     </dependency>
 
+    <!-- Jackson JSR-310 — OffsetDateTime / Instant / Duration support -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jsr310</artifactId>
+      <!-- version managed by quarkus-bom -->
+    </dependency>
+
     <!-- Reactive core -->
     <dependency>
       <groupId>io.quarkus</groupId>

@@ -28,11 +28,15 @@ import mn.mobicom.eventmgmt.model.NotificationListResponse;
                 NotificationCreateRequest.class,
                 NotificationListResponse.class,
 
-                // ── JDK types used inside DTO fields ────────────────────
-                // OffsetDateTime is handled by the Jackson JSR-310 module
-                // which Quarkus registers automatically; listed here for
-                // clarity only — safe to keep.
+                // ── JDK time types — serialised by JavaTimeModule ────────
                 java.time.OffsetDateTime.class,
+                java.time.Instant.class,
+                java.time.LocalDateTime.class,
+
+                // ── Jackson JSR-310 deserialiser classes ─────────────────
+                com.fasterxml.jackson.datatype.jsr310.JavaTimeModule.class,
+                com.fasterxml.jackson.datatype.jsr310.ser.OffsetDateTimeSerializer.class,
+                com.fasterxml.jackson.datatype.jsr310.deser.OffsetDateTimeDeserializer.class,
 
                 // ── Standard collection impls that Jackson may instantiate
                 java.util.LinkedHashMap.class,
