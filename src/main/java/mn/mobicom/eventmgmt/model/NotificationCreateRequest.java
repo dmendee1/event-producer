@@ -1,8 +1,6 @@
 package mn.mobicom.eventmgmt.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.json.bind.annotation.JsonbProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -14,19 +12,17 @@ import java.util.Map;
  *
  * <p>Validated at the pipeline ingress before the REST call is made.
  */
-@JsonIgnoreProperties(ignoreUnknown = true)
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class NotificationCreateRequest {
 
     @NotBlank(message = "eventType must not be blank")
-    @JsonProperty("eventType")
+    @JsonbProperty("eventType")
     private String eventType;
 
     @NotNull(message = "eventTime must not be null")
-    @JsonProperty("eventTime")
+    @JsonbProperty("eventTime")
     private OffsetDateTime eventTime;
 
-    @JsonProperty("correlationId")
+    @JsonbProperty("correlationId")
     private String correlationId;
 
     private String domain;
@@ -35,7 +31,7 @@ public class NotificationCreateRequest {
     private String priority = "MEDIUM";
 
     @NotNull(message = "event payload must not be null")
-    @JsonProperty("event")
+    @JsonbProperty("event")
     private Map<String, Object> event;
 
     // ------------------------------------------------------------------ //

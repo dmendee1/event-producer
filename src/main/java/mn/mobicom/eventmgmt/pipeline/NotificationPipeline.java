@@ -1,16 +1,18 @@
 package mn.mobicom.eventmgmt.pipeline;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.reactive.messaging.kafka.api.IncomingKafkaRecordMetadata;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.json.bind.Jsonb;
 import mn.mobicom.eventmgmt.model.NotificationCreateRequest;
 import mn.mobicom.eventmgmt.model.NotificationDto;
 import mn.mobicom.eventmgmt.service.NotificationService;
 import org.eclipse.microprofile.reactive.messaging.Incoming;
 import org.eclipse.microprofile.reactive.messaging.Message;
 import org.jboss.logging.Logger;
+
+import java.nio.charset.StandardCharsets;
 
 /**
  * Kafka-to-REST pipeline for TMForum TMFC019 Event Management.
@@ -36,9 +38,9 @@ import org.jboss.logging.Logger;
  * does NOT auto-ack; the pipeline must call {@link Message#ack()} or
  * {@link Message#nack(Throwable)} explicitly.
  *
- * <p>Jackson deserialization happens synchronously inside the pipeline before
- * any async work begins.  If deserialization fails (malformed JSON) the message
- * is immediately nacked and routed to the DLQ without retrying.
+ * <p>JSON-B (Yasson) deserialisation happens synchronously inside the pipeline
+ * before any async work begins.  If deserialisation fails (malformed JSON) the
+ * message is immediately nacked and routed to the DLQ without retrying.
  */
 @ApplicationScoped
 public class NotificationPipeline {
@@ -49,7 +51,7 @@ public class NotificationPipeline {
     NotificationService notificationService;
 
     @Inject
-    ObjectMapper objectMapper;
+    Jsonb jsonb;
 
     /**
      * Entry point — consumes raw bytes from the {@code tmf-events} Kafka channel.
@@ -71,10 +73,11 @@ public class NotificationPipeline {
 
         LOG.infof("NotificationPipeline.process — topic=%s offset=%s", topic, offset);
 
-        // ── 1. Deserialize ────────────────────────────────────────────── //
+        // ── 1. Deserialise ────────────────────────────────────────────── //
         NotificationDto dto;
         try {
-            dto = objectMapper.readValue(message.getPayload(), NotificationDto.class);
+            dto = jsonb.fromJson(new String(message.getPayload(), StandardCharsets.UTF_8),
+                    NotificationDto.class);
         } catch (Exception deserEx) {
             LOG.errorf(deserEx,
                     "NotificationPipeline.process — deserialization failed topic=%s offset=%s",

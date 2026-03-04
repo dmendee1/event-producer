@@ -1,8 +1,6 @@
 package mn.mobicom.eventmgmt.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.json.bind.annotation.JsonbProperty;
 
 import java.time.OffsetDateTime;
 import java.util.Map;
@@ -10,12 +8,9 @@ import java.util.Map;
 /**
  * TMF688-aligned Notification DTO.
  *
- * <p>Represents a notification event delivered to or retrieved from the
- * downstream Notification API.  Only fields relevant to TMFC019 are included;
- * unknown fields are silently ignored to allow forward-compatibility.
+ * <p>Serialised with Jakarta JSON-B (Yasson).  Unknown JSON fields are ignored
+ * by default — no annotation required.  Null fields are omitted by default.
  */
-@JsonIgnoreProperties(ignoreUnknown = true)
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class NotificationDto {
 
     /** Unique notification identifier (server-assigned on create). */
@@ -28,15 +23,15 @@ public class NotificationDto {
      * TMForum event type discriminator.
      * Example: {@code "tmf-api:TMF688:v4:NotificationCreateEvent"}
      */
-    @JsonProperty("eventType")
+    @JsonbProperty("eventType")
     private String eventType;
 
-    /** ISO-8601 timestamp of when the event occurred. */
-    @JsonProperty("eventTime")
+    /** ISO-8601 timestamp — Yasson serialises OffsetDateTime natively. */
+    @JsonbProperty("eventTime")
     private OffsetDateTime eventTime;
 
     /** Correlation id propagated from the originating Kafka message. */
-    @JsonProperty("correlationId")
+    @JsonbProperty("correlationId")
     private String correlationId;
 
     /** Originating domain (e.g. "billing", "network", "crm"). */
@@ -52,7 +47,7 @@ public class NotificationDto {
      * Arbitrary event payload.  Kept as {@link Map} to avoid tight coupling
      * to individual event schemas; downstream consumers deserialize as needed.
      */
-    @JsonProperty("event")
+    @JsonbProperty("event")
     private Map<String, Object> event;
 
     // ------------------------------------------------------------------ //
